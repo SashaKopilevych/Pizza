@@ -49,6 +49,7 @@ const pizzaData = [
 
 function App() {
   return (
+    //we return "JSX"
     <div className="container">
       <Header />
       <Menu />
@@ -69,13 +70,47 @@ function Header() {
 
 //Component for the menu
 function Menu() {
+  const pizzas = pizzaData;
+  // const pizzas = [];
+  const numPizzas = pizzas.length;
   return (
     <div className="menu">
       <h2>Our menu</h2>
-      <Pizza />
-      <Pizza />
-      <Pizza />
+
+      {numPizzas > 0 ? (
+        // <>...</> let us group couple of elements without leaving a trace in the DOM tree
+        <>
+          <p>
+            Authentic Italian cuisine. 6 creative dishes to choose from. All
+            from our stone oven, all organic, all delicious.
+          </p>
+
+          <ul className="pizzas">
+            {pizzas.map((pizza) => (
+              <Pizza pizzaObject={pizza} key={pizza.name} />
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p>We're still working on our menu. Please come back later 🛠️</p>
+      )}
     </div>
+  );
+}
+
+function Pizza({ pizzaObject }) {
+  //not props, but destructuring
+  // if (pizzaObject.soldOut) return null;
+
+  return (
+    <li className={`pizza ${pizzaObject.soldOut ? "sold-out" : ""}`}>
+      <img src={pizzaObject.photoName} alt={pizzaObject.name} />
+      <div>
+        <h3>{pizzaObject.name}</h3>
+        <p>{pizzaObject.ingredients}</p>
+        <span>{pizzaObject.soldOut ? "SOLD OUT" : pizzaObject.price}</span>
+      </div>
+    </li>
   );
 }
 
@@ -91,17 +126,28 @@ function Footer() {
 
   return (
     <footer className="footer">
-      {new Date().toLocaleTimeString()} We're currently open!{" "}
+      {isOpen ? (
+        <Order closeHour={closeHour} openHour={openHour} />
+      ) : (
+        <p>
+          Sorry, we're closed now 😔. We're happy to welcome you between{" "}
+          {openHour}
+          :00 and {closeHour}:00 🕘
+        </p>
+      )}
     </footer>
   );
 }
 
-function Pizza() {
+function Order({ closeHour, openHour }) {
+  //need to pass var from Footer(parent) "closeHour"
   return (
-    <div>
-      <img src="pizzas/salamino.jpg" alt="Salamin Pizzarino" />
-      <h3>Pizza Salamino</h3>
-      <p>Tomato, mozarella, and pepperoni</p>
+    <div className="order">
+      <p>
+        We're open from {openHour}:00 until {closeHour}:00. Come visit us or
+        order online🍕
+      </p>
+      <button className="btn">Order</button>
     </div>
   );
 }
